@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.ProductPriceMapper">
+
+    <select id="selectByProductId" resultType="com.kc.benefit.entity.ProductPrice">
+        SELECT * FROM product_price WHERE product_id = #{productId}
+    </select>
+
+    <select id="selectByProductIdAndCurrency" resultType="com.kc.benefit.entity.ProductPrice">
+        SELECT * FROM product_price WHERE product_id = #{productId} AND currency = #{currency}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product_price (product_id, currency, face_value, create_time, update_time)
+        VALUES (#{productId}, #{currency}, #{faceValue}, NOW(), NOW())
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO product_price (product_id, currency, face_value, create_time, update_time) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.productId}, #{item.currency}, #{item.faceValue}, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <delete id="deleteByProductId">
+        DELETE FROM product_price WHERE product_id = #{productId}
+    </delete>
+
+    <update id="update">
+        UPDATE product_price SET face_value = #{faceValue}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+</mapper>

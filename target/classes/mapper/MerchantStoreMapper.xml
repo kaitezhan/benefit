@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.MerchantStoreMapper">
+
+    <select id="selectById" resultType="com.kc.benefit.entity.MerchantStore">
+        SELECT * FROM merchant_store WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="selectByStoreNo" resultType="com.kc.benefit.entity.MerchantStore">
+        SELECT * FROM merchant_store WHERE store_no = #{storeNo} AND deleted = 0
+    </select>
+
+    <select id="selectByMerchantId" resultType="com.kc.benefit.entity.MerchantStore">
+        SELECT * FROM merchant_store WHERE merchant_id = #{merchantId} AND deleted = 0 ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByMerchantIdAndStatus" resultType="com.kc.benefit.entity.MerchantStore">
+        SELECT * FROM merchant_store WHERE merchant_id = #{merchantId} AND status = #{status} AND deleted = 0
+    </select>
+
+    <select id="selectByCondition" resultType="com.kc.benefit.entity.MerchantStore">
+        SELECT * FROM merchant_store WHERE deleted = 0
+        <if test="merchantId != null">
+            AND merchant_id = #{merchantId}
+        </if>
+        <if test="name != null and name != ''">
+            AND name LIKE CONCAT('%',#{name},'%')
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByIdsAndStatus" resultType="com.kc.benefit.entity.MerchantStore">
+        SELECT * FROM merchant_store WHERE id IN
+        <foreach collection="storeIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND status = #{status} AND deleted = 0
+    </select>
+
+    <select id="selectByVerifierId" resultType="com.kc.benefit.entity.MerchantStore">
+        SELECT ms.* FROM merchant_store ms
+        INNER JOIN verifier_store_rel vsr ON ms.id = vsr.store_id
+        WHERE vsr.verifier_id = #{verifierId} AND ms.deleted = 0
+    </select>
+
+    <select id="selectByFixedCode" resultType="com.kc.benefit.entity.MerchantStore">
+        SELECT * FROM merchant_store WHERE fixed_code = #{fixedCode} AND deleted = 0
+    </select>
+
+    <select id="selectAll" resultType="com.kc.benefit.entity.MerchantStore">
+        SELECT * FROM merchant_store WHERE deleted = 0 ORDER BY create_time DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO merchant_store (store_no, merchant_id, name, address, image_url, fixed_code, status,
+            deleted, create_time, update_time)
+        VALUES (#{storeNo}, #{merchantId}, #{name}, #{address}, #{imageUrl}, #{fixedCode}, #{status},
+            0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE merchant_store SET name = #{name}, address = #{address}, image_url = #{imageUrl},
+            update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE merchant_store SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="deleteById">
+        UPDATE merchant_store SET deleted = 1, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <select id="countByFixedCode" resultType="int">
+        SELECT COUNT(*) FROM merchant_store WHERE fixed_code = #{fixedCode} AND deleted = 0
+    </select>
+
+</mapper>

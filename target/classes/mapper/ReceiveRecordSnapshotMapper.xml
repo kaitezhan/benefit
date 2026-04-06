@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.ReceiveRecordSnapshotMapper">
+
+    <select id="selectByRecordId" resultType="com.kc.benefit.entity.ReceiveRecordSnapshot">
+        SELECT * FROM receive_record_snapshot WHERE record_id = #{recordId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO receive_record_snapshot (record_id, product_no, product_name_zh, product_name_hk,
+            merchant_no, merchant_name_zh, merchant_name_hk, category, region, face_value_rmb, face_value_hkd,
+            verifier_name, store_name, create_time, update_time)
+        VALUES (#{recordId}, #{productNo}, #{productNameZh}, #{productNameHk}, #{merchantNo},
+            #{merchantNameZh}, #{merchantNameHk}, #{category}, #{region}, #{faceValueRmb}, #{faceValueHkd},
+            #{verifierName}, #{storeName}, NOW(), NOW())
+    </insert>
+
+    <update id="updateVerifyInfo">
+        UPDATE receive_record_snapshot SET verifier_name = #{verifierName}, store_name = #{storeName},
+            update_time = NOW() WHERE record_id = #{recordId}
+    </update>
+
+</mapper>

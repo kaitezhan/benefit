@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.VerifierStoreRelMapper">
+
+    <select id="selectByVerifierId" resultType="com.kc.benefit.entity.VerifierStoreRel">
+        SELECT * FROM verifier_store_rel WHERE verifier_id = #{verifierId}
+    </select>
+
+    <select id="selectByStoreId" resultType="com.kc.benefit.entity.VerifierStoreRel">
+        SELECT * FROM verifier_store_rel WHERE store_id = #{storeId}
+    </select>
+
+    <select id="countByVerifierAndStore" resultType="int">
+        SELECT COUNT(*) FROM verifier_store_rel WHERE verifier_id = #{verifierId} AND store_id = #{storeId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO verifier_store_rel (verifier_id, merchant_id, store_id, create_time)
+        VALUES (#{verifierId}, #{merchantId}, #{storeId}, NOW())
+    </insert>
+
+    <delete id="deleteByVerifierId">
+        DELETE FROM verifier_store_rel WHERE verifier_id = #{verifierId}
+    </delete>
+
+    <delete id="deleteByVerifierAndStore">
+        DELETE FROM verifier_store_rel WHERE verifier_id = #{verifierId} AND store_id = #{storeId}
+    </delete>
+
+</mapper>

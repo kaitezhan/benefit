@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.HolidayMapper">
+
+    <select id="selectById" resultType="com.kc.benefit.entity.Holiday">
+        SELECT * FROM holiday WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="selectByYear" resultType="com.kc.benefit.entity.Holiday">
+        SELECT * FROM holiday WHERE year = #{year} AND deleted = 0 ORDER BY start_date
+    </select>
+
+    <select id="selectByYearAndStatus" resultType="com.kc.benefit.entity.Holiday">
+        SELECT * FROM holiday WHERE status = #{status} AND deleted = 0
+        <if test="year != null">
+            AND year = #{year}
+        </if>
+        ORDER BY start_date
+    </select>
+
+    <select id="selectByCondition" resultType="com.kc.benefit.entity.Holiday">
+        SELECT * FROM holiday WHERE deleted = 0
+        <if test="year != null">
+            AND year = #{year}
+        </if>
+        <if test="name != null and name != ''">
+            AND name LIKE CONCAT('%',#{name},'%')
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY year DESC, start_date
+    </select>
+
+    <select id="selectAll" resultType="com.kc.benefit.entity.Holiday">
+        SELECT * FROM holiday WHERE deleted = 0 ORDER BY year DESC, start_date
+    </select>
+
+    <select id="selectDistinctYears" resultType="java.lang.Integer">
+        SELECT DISTINCT year FROM holiday WHERE deleted = 0 ORDER BY year
+    </select>
+
+    <select id="selectByDate" resultType="com.kc.benefit.entity.Holiday">
+        SELECT * FROM holiday WHERE status = 1 AND deleted = 0 AND
+            start_date &lt;= #{date} AND end_date &gt;= #{date}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO holiday (year, name, start_date, end_date, status, remark, deleted,
+            create_time, update_time, create_by, update_by)
+        VALUES (#{year}, #{name}, #{startDate}, #{endDate}, #{status}, #{remark}, 0, NOW(), NOW(), #{createBy}, #{updateBy})
+    </insert>
+
+    <update id="update">
+        UPDATE holiday SET name = #{name}, start_date = #{startDate}, end_date = #{endDate},
+            remark = #{remark}, update_time = NOW(), update_by = #{updateBy} WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE holiday SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="deleteById">
+        UPDATE holiday SET deleted = 1, update_time = NOW() WHERE id = #{id}
+    </update>
+
+</mapper>

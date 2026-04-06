@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.ProductImageMapper">
+
+    <select id="selectByProductId" resultType="com.kc.benefit.entity.ProductImage">
+        SELECT * FROM product_image WHERE product_id = #{productId} ORDER BY sort_order
+    </select>
+
+    <select id="selectByProductIdAndLang" resultType="com.kc.benefit.entity.ProductImage">
+        SELECT * FROM product_image WHERE product_id = #{productId} AND lang = #{lang} AND image_type = #{imageType} ORDER BY sort_order
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product_image (product_id, lang, image_type, image_url, sort_order, create_time, update_time)
+        VALUES (#{productId}, #{lang}, #{imageType}, #{imageUrl}, #{sortOrder}, NOW(), NOW())
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO product_image (product_id, lang, image_type, image_url, sort_order, create_time, update_time) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.productId}, #{item.lang}, #{item.imageType}, #{item.imageUrl}, #{item.sortOrder}, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <delete id="deleteByProductId">
+        DELETE FROM product_image WHERE product_id = #{productId}
+    </delete>
+
+    <delete id="deleteByProductIdAndLang">
+        DELETE FROM product_image WHERE product_id = #{productId} AND lang = #{lang}
+    </delete>
+
+</mapper>

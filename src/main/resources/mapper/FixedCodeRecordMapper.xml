@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.FixedCodeRecordMapper">
+
+    <select id="selectById" resultType="com.kc.benefit.entity.FixedCodeRecord">
+        SELECT * FROM fixed_code_record WHERE id = #{id}
+    </select>
+
+    <select id="selectByCodeAndProduct" resultType="com.kc.benefit.entity.FixedCodeRecord">
+        SELECT * FROM fixed_code_record WHERE fixed_code = #{fixedCode} AND product_id = #{productId}
+    </select>
+
+    <select id="selectUnverifiedByFixedCode" resultType="com.kc.benefit.entity.FixedCodeRecord">
+        SELECT * FROM fixed_code_record WHERE fixed_code = #{fixedCode} AND status = 0
+    </select>
+
+    <select id="countUnverifiedByCodeProductPhone" resultType="int">
+        SELECT COUNT(*) FROM fixed_code_record WHERE fixed_code = #{fixedCode} AND product_id = #{productId}
+        AND member_phone = #{memberPhone} AND status = 0
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fixed_code_record (record_id, store_id, fixed_code, product_id, member_phone,
+            receive_time, status, create_time)
+        VALUES (#{recordId}, #{storeId}, #{fixedCode}, #{productId}, #{memberPhone},
+            #{receiveTime}, #{status}, NOW())
+    </insert>
+
+    <update id="updateVerify">
+        UPDATE fixed_code_record SET status = #{status}, verify_time = #{verifyTime},
+            verifier_id = #{verifierId} WHERE id = #{id}
+    </update>
+
+    <update id="verifyByCodeAndProductAndPhone">
+        UPDATE fixed_code_record SET status = 1, verify_time = #{verifyTime}, verifier_id = #{verifierId}
+        WHERE fixed_code = #{fixedCode} AND product_id = #{productId} AND member_phone = #{memberPhone} AND status = 0
+    </update>
+
+</mapper>

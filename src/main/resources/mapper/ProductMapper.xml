@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.ProductMapper">
+
+    <select id="selectById" resultType="com.kc.benefit.entity.Product">
+        SELECT * FROM product WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="selectByProductNo" resultType="com.kc.benefit.entity.Product">
+        SELECT * FROM product WHERE product_no = #{productNo} AND deleted = 0
+    </select>
+
+    <select id="selectAll" resultType="com.kc.benefit.entity.Product">
+        SELECT * FROM product WHERE deleted = 0 ORDER BY is_top DESC, sort_weight DESC, create_time DESC
+    </select>
+
+    <select id="selectOnShelf" resultType="com.kc.benefit.entity.Product">
+        SELECT * FROM product WHERE status = 2 AND deleted = 0 AND
+            shelf_start_time &lt;= NOW() AND shelf_end_time &gt;= NOW()
+        ORDER BY is_top DESC, sort_weight DESC
+    </select>
+
+    <select id="selectOnShelfWithCondition" resultType="com.kc.benefit.entity.Product">
+        SELECT * FROM product WHERE status = 2 AND deleted = 0 AND
+            shelf_start_time &lt;= NOW() AND shelf_end_time &gt;= NOW()
+        <if test="region != null and region != ''">
+            AND region = #{region}
+        </if>
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        ORDER BY is_top DESC, sort_weight DESC
+    </select>
+
+    <select id="selectByCondition" resultType="com.kc.benefit.entity.Product">
+        SELECT * FROM product WHERE deleted = 0
+        <if test="merchantId != null">
+            AND merchant_id = #{merchantId}
+        </if>
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        <if test="region != null and region != ''">
+            AND region = #{region}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="productName != null and productName != ''">
+            AND (name_zh LIKE CONCAT('%',#{productName},'%') OR name_hk LIKE CONCAT('%',#{productName},'%'))
+        </if>
+        <if test="productIdOrNo != null and productIdOrNo != ''">
+            AND (id LIKE CONCAT('%',#{productIdOrNo},'%') OR product_no LIKE CONCAT('%',#{productIdOrNo},'%'))
+        </if>
+        <if test="codeType != null and codeType != ''">
+            AND code_type = #{codeType}
+        </if>
+        ORDER BY is_top DESC, sort_weight DESC, create_time DESC
+    </select>
+
+    <select id="selectByStatusAndTimeRange" resultType="com.kc.benefit.entity.Product">
+        SELECT * FROM product WHERE deleted = 0 AND status = #{status}
+        <if test="shelfEndTimeBefore != null">
+            AND shelf_end_time &lt; #{shelfEndTimeBefore}
+        </if>
+        <if test="shelfStartTimeBefore != null and shelfEndTimeAfter != null">
+            AND shelf_start_time &lt;= #{shelfStartTimeBefore} AND shelf_end_time &gt;= #{shelfEndTimeAfter}
+        </if>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product (product_no, name_zh, name_hk, subtitle_zh, subtitle_hk, usage_desc_zh,
+            usage_desc_hk, merchant_id, category, region, code_type, shelf_start_time, shelf_end_time,
+            sort_weight, is_top, status, remark, deleted, create_time, update_time, create_by, update_by)
+        VALUES (#{productNo}, #{nameZh}, #{nameHk}, #{subtitleZh}, #{subtitleHk}, #{usageDescZh},
+            #{usageDescHk}, #{merchantId}, #{category}, #{region}, #{codeType}, #{shelfStartTime},
+            #{shelfEndTime}, #{sortWeight}, #{isTop}, #{status}, #{remark}, 0, NOW(), NOW(), #{createBy}, #{updateBy})
+    </insert>
+
+    <update id="update">
+        UPDATE product SET name_zh = #{nameZh}, name_hk = #{nameHk}, subtitle_zh = #{subtitleZh},
+            subtitle_hk = #{subtitleHk}, usage_desc_zh = #{usageDescZh}, usage_desc_hk = #{usageDescHk},
+            category = #{category}, region = #{region}, shelf_start_time = #{shelfStartTime},
+            shelf_end_time = #{shelfEndTime}, sort_weight = #{sortWeight}, is_top = #{isTop},
+            remark = #{remark}, update_time = NOW(), update_by = #{updateBy} WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE product SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="deleteById">
+        UPDATE product SET deleted = 1, update_time = NOW() WHERE id = #{id}
+    </update>
+
+</mapper>

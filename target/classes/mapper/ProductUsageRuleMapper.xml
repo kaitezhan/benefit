@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.ProductUsageRuleMapper">
+
+    <select id="selectByProductId" resultType="com.kc.benefit.entity.ProductUsageRule">
+        SELECT * FROM product_usage_rule WHERE product_id = #{productId}
+    </select>
+
+    <select id="selectById" resultType="com.kc.benefit.entity.ProductUsageRule">
+        SELECT * FROM product_usage_rule WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product_usage_rule (product_id, validity_type, validity_days, validity_start_date,
+            validity_end_date, unavailable_type, unavailable_holiday_ids, usage_scope, create_time, update_time)
+        VALUES (#{productId}, #{validityType}, #{validityDays}, #{validityStartDate}, #{validityEndDate},
+            #{unavailableType}, #{unavailableHolidayIds}, #{usageScope}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE product_usage_rule SET validity_type = #{validityType}, validity_days = #{validityDays},
+            validity_start_date = #{validityStartDate}, validity_end_date = #{validityEndDate},
+            unavailable_type = #{unavailableType}, unavailable_holiday_ids = #{unavailableHolidayIds},
+            usage_scope = #{usageScope}, update_time = NOW() WHERE product_id = #{productId}
+    </update>
+
+    <delete id="deleteByProductId">
+        DELETE FROM product_usage_rule WHERE product_id = #{productId}
+    </delete>
+
+</mapper>

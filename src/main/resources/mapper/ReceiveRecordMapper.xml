@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.ReceiveRecordMapper">
+
+    <select id="selectById" resultType="com.kc.benefit.entity.ReceiveRecord">
+        SELECT * FROM receive_record WHERE id = #{id}
+    </select>
+
+    <select id="selectByCodeNo" resultType="com.kc.benefit.entity.ReceiveRecord">
+        SELECT * FROM receive_record WHERE code_no = #{codeNo}
+    </select>
+
+    <select id="selectUnverifiedByProductAndPhone" resultType="com.kc.benefit.entity.ReceiveRecord">
+        SELECT * FROM receive_record WHERE product_id = #{productId} AND member_phone = #{memberPhone} AND status = 0
+    </select>
+
+    <select id="countByProductAndPhone" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM receive_record WHERE product_id = #{productId} AND member_phone = #{memberPhone}
+    </select>
+
+    <select id="countTodayByProductAndPhone" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM receive_record WHERE product_id = #{productId} AND member_phone = #{memberPhone}
+        AND DATE(receive_time) = CURDATE()
+    </select>
+
+    <select id="countByProductAndPhoneAndTimeRange" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM receive_record WHERE product_id = #{productId} AND member_phone = #{memberPhone}
+        AND receive_time BETWEEN #{startTime} AND #{endTime}
+    </select>
+
+    <select id="selectByMemberPhone" resultType="com.kc.benefit.entity.ReceiveRecord">
+        SELECT * FROM receive_record WHERE member_phone = #{memberPhone} ORDER BY receive_time DESC
+    </select>
+
+    <select id="selectByMemberPhoneAndStatus" resultType="com.kc.benefit.entity.ReceiveRecord">
+        SELECT * FROM receive_record WHERE member_phone = #{memberPhone}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY receive_time DESC
+    </select>
+
+    <select id="selectByMemberPhoneAndStatusWithPage" resultType="com.kc.benefit.entity.ReceiveRecord">
+        SELECT * FROM receive_record WHERE member_phone = #{memberPhone}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY receive_time DESC
+    </select>
+
+    <select id="selectByVerifierId" resultType="com.kc.benefit.entity.ReceiveRecord">
+        SELECT * FROM receive_record WHERE verifier_id = #{verifierId} AND status = 1 ORDER BY verify_time DESC
+    </select>
+
+    <select id="selectByVerifierAndTime" resultType="com.kc.benefit.entity.ReceiveRecord">
+        SELECT * FROM receive_record WHERE verifier_id = #{verifierId} AND status = #{status}
+        <if test="startTime != null">
+            AND verify_time &gt;= #{startTime}
+        </if>
+        ORDER BY verify_time DESC
+    </select>
+
+    <select id="selectByCondition" resultType="com.kc.benefit.entity.ReceiveRecord">
+        SELECT * FROM receive_record WHERE 1=1
+        <if test="productId != null">
+            AND product_id = #{productId}
+        </if>
+        <if test="merchantId != null">
+            AND merchant_id = #{merchantId}
+        </if>
+        <if test="memberPhone != null and memberPhone != ''">
+            AND member_phone = #{memberPhone}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="startTime != null">
+            AND receive_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND receive_time &lt;= #{endTime}
+        </if>
+        ORDER BY receive_time DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO receive_record (record_no, code_no, code_type, product_id, merchant_id, member_phone,
+            receive_time, validity_end_time, status, create_time, update_time)
+        VALUES (#{recordNo}, #{codeNo}, #{codeType}, #{productId}, #{merchantId}, #{memberPhone},
+            #{receiveTime}, #{validityEndTime}, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="updateVerify">
+        UPDATE receive_record SET status = #{status}, verify_time = #{verifyTime},
+            verifier_id = #{verifierId}, store_id = #{storeId}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="updateExpired">
+        UPDATE receive_record SET status = 2, update_time = NOW()
+        WHERE validity_end_time &lt; NOW() AND status = 0
+    </update>
+
+    <select id="countVerifiedByVerifierAndTime" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM receive_record WHERE verifier_id = #{verifierId} AND status = 1
+        AND verify_time &gt;= #{startTime}
+    </select>
+
+</mapper>

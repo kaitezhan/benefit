@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.ProductStoreRelMapper">
+
+    <select id="selectByProductId" resultType="com.kc.benefit.entity.ProductStoreRel">
+        SELECT * FROM product_store_rel WHERE product_id = #{productId} ORDER BY sort_order
+    </select>
+
+    <select id="selectByProductAndStore" resultType="com.kc.benefit.entity.ProductStoreRel">
+        SELECT * FROM product_store_rel WHERE product_id = #{productId} AND store_id = #{storeId}
+    </select>
+
+    <select id="selectStoreIdsByProductId" resultType="java.lang.Long">
+        SELECT store_id FROM product_store_rel WHERE product_id = #{productId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product_store_rel (product_id, merchant_id, store_id, sort_order, create_time)
+        VALUES (#{productId}, #{merchantId}, #{storeId}, #{sortOrder}, NOW())
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO product_store_rel (product_id, merchant_id, store_id, sort_order, create_time) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.productId}, #{item.merchantId}, #{item.storeId}, #{item.sortOrder}, NOW())
+        </foreach>
+    </insert>
+
+    <delete id="deleteByProductId">
+        DELETE FROM product_store_rel WHERE product_id = #{productId}
+    </delete>
+
+    <delete id="deleteByProductAndStore">
+        DELETE FROM product_store_rel WHERE product_id = #{productId} AND store_id = #{storeId}
+    </delete>
+
+</mapper>

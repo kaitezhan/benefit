@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kc.benefit.mapper.OperationLogMapper">
+
+    <select id="selectById" resultType="com.kc.benefit.entity.OperationLog">
+        SELECT * FROM operation_log WHERE id = #{id}
+    </select>
+
+    <select id="selectAll" resultType="com.kc.benefit.entity.OperationLog">
+        SELECT * FROM operation_log ORDER BY operator_time DESC
+    </select>
+
+    <select id="selectByCondition" resultType="com.kc.benefit.entity.OperationLog">
+        SELECT * FROM operation_log WHERE 1=1
+        <if test="module != null and module != ''">
+            AND module = #{module}
+        </if>
+        <if test="action != null and action != ''">
+            AND action = #{action}
+        </if>
+        <if test="targetType != null and targetType != ''">
+            AND target_type = #{targetType}
+        </if>
+        <if test="targetId != null">
+            AND target_id = #{targetId}
+        </if>
+        <if test="operator != null and operator != ''">
+            AND operator = #{operator}
+        </if>
+        ORDER BY operator_time DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO operation_log (module, action, target_type, target_id, target_desc, before_data,
+            after_data, operator, operator_time, ip)
+        VALUES (#{module}, #{action}, #{targetType}, #{targetId}, #{targetDesc}, #{beforeData},
+            #{afterData}, #{operator}, #{operatorTime}, #{ip})
+    </insert>
+
+</mapper>
